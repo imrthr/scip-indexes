@@ -1,0 +1,110 @@
+name: Generate SCIP Indexes
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 0"
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: matrix
+        name: Build repo matrix
+        run: |
+          matrix="$(jq -c '{include: [.repos[] | select(.index == true)]}' scip-manifest.json)"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  index:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: imrthr/${{ matrix.name }}
+          path: source
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install scip-typescript
+        run: npm install -g @sourcegraph/scip-typescript
+
+      - name: Install repo dependencies
+        if: matrix.install != ''
+        working-directory: source
+        run: ${{ matrix.install }}
+
+      - name: Write JS-friendly tsconfig when needed
+        if: matrix.requiresJsTsconfig == true
+        working-directory: source
+        run: |
+          if [ -f tsconfig.json ]; then
+            cp tsconfig.json tsconfig.json.scip-backup
+          fi
+          cat > tsconfig.json <<'JSON'
+          {
+            "compilerOptions": {
+              "target": "es2020",
+              "module": "esnext",
+              "moduleResolution": "node",
+              "jsx": "react",
+              "allowJs": true,
+              "checkJs": false,
+              "esModuleInterop": true,
+              "skipLibCheck": true,
+              "noEmit": true,
+              "resolveJsonModule": true,
+              "isolatedModules": true
+            },
+            "include": ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx"],
+            "exclude": ["node_modules", "build", "dist", "coverage", ".next", "out"]
+          }
+          JSON
+
+      - name: Generate SCIP index
+        working-directory: source
+        run: scip-typescript index --infer-tsconfig --no-progress-bar --output "../${{ matrix.name }}.scip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}.scip
+          path: ${{ matrix.name }}.scip
+          retention-days: 90
+
+  commit-indexes:
+    needs: index
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: indexes
+          merge-multiple: true
+
+      - name: Commit regenerated indexes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add indexes/*.scip
+          if git diff --cached --quiet; then
+            echo "No index changes to commit"
+          else
+            git commit -m "chore: regenerate SCIP indexes"
+            git push
+          fi

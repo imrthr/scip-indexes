@@ -1,0 +1,93 @@
+{
+  "owner": "imrthr",
+  "codeOwner": "@imrthr",
+  "repos": [
+    {
+      "name": "polyverse-2",
+      "purpose": "Polyverse project, v2 iteration",
+      "language": "JavaScript",
+      "index": true,
+      "install": "npm install --no-audit --no-fund",
+      "requiresJsTsconfig": true
+    },
+    {
+      "name": "Polyverse",
+      "purpose": "Polyverse project, original version",
+      "language": "JavaScript",
+      "index": true,
+      "install": "npm install --no-audit --no-fund",
+      "requiresJsTsconfig": true
+    },
+    {
+      "name": "edu-portal",
+      "purpose": "Education / e-learning portal landing site",
+      "language": "HTML",
+      "index": false,
+      "reason": "HTML only; no SCIP indexer configured"
+    },
+    {
+      "name": "React-Assignment",
+      "purpose": "React take-home assignment",
+      "language": "JavaScript",
+      "index": true,
+      "install": "npm install --legacy-peer-deps --no-audit --no-fund",
+      "requiresJsTsconfig": true
+    },
+    {
+      "name": "React-Imdb-Clone",
+      "purpose": "IMDb-style movie search clone",
+      "language": "JavaScript",
+      "index": true,
+      "install": "npm install --legacy-peer-deps --no-audit --no-fund",
+      "requiresJsTsconfig": true
+    },
+    {
+      "name": "JS-Meal-Finder",
+      "purpose": "Vanilla JavaScript meal / recipe finder",
+      "language": "JavaScript",
+      "index": true,
+      "install": "",
+      "requiresJsTsconfig": false
+    },
+    {
+      "name": "React-Firebase-Gallary",
+      "purpose": "React + Firebase image gallery",
+      "language": "JavaScript",
+      "index": true,
+      "install": "npm install --legacy-peer-deps --no-audit --no-fund",
+      "requiresJsTsconfig": true
+    },
+    {
+      "name": "Registration-Form",
+      "purpose": "HTML / JavaScript registration form",
+      "language": "JavaScript",
+      "index": true,
+      "install": "",
+      "requiresJsTsconfig": false
+    },
+    {
+      "name": "Responsive-react-UI",
+      "purpose": "Responsive React UI showcase",
+      "language": "JavaScript",
+      "index": true,
+      "install": "npm install --legacy-peer-deps --no-audit --no-fund",
+      "requiresJsTsconfig": true
+    },
+    {
+      "name": "React-Growing-Business-App",
+      "purpose": "React marketing / landing page",
+      "language": "JavaScript",
+      "index": true,
+      "install": "npm install --legacy-peer-deps --no-audit --no-fund",
+      "requiresJsTsconfig": true
+    },
+    {
+      "name": "Food-Recipe-app",
+      "purpose": "Food recipe search app",
+      "language": "JavaScript",
+      "index": true,
+      "install": "",
+      "requiresJsTsconfig": false
+    }
+  ]
+}
